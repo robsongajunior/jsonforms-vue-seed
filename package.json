@@ -11,11 +11,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@jsonforms/core": "3.6.0",
-    "@jsonforms/vue": "3.6.0",
-    "@jsonforms/vue-vanilla": "3.6.0",
+    "@jsonforms/core": "^3.6.0",
+    "@jsonforms/vue": "^3.6.0",
+    "@jsonforms/vue-vanilla": "^3.6.0",
+    "@rollup/rollup-darwin-arm64": "^4.46.2",
     "ajv": "^8.17.1",
     "core-js": "^3.40.0",
+    "vee-validate": "^4.15.1",
     "vue": "3.5.13"
   },
   "devDependencies": {

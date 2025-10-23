@@ -1,156 +1,158 @@
-<script setup lang="ts">
-import { ref, provide } from "vue";
-import { JsonForms, JsonFormsChangeEvent } from "@jsonforms/vue";
-import { defaultStyles, mergeStyles, vanillaRenderers } from "@jsonforms/vue-vanilla";
-
-const renderers = Object.freeze([
-  ...vanillaRenderers,
-  // here you can add custom renderers
-]);
-
-const schema = {
-  properties: {
-    name: {
-      type: "string",
-      minLength: 1,
-      description: "The task's name"
-    },
-    description: {
-      title: "Long Description",
-      type: "string",
-    },
-    done: {
-      type: "boolean",
-    },
-    dueDate: {
-      type: "string",
-      format: "date",
-      description: "The task's due date"
-    },
-    rating: {
-      type: "integer",
-      maximum: 5,
-    },
-    recurrence: {
-      type: "string",
-      enum: ["Never", "Daily", "Weekly", "Monthly"]
-    },
-    recurrenceInterval: {
-      type: "integer",
-      description: "Days until recurrence"
-    },
-  },
-};
-
-const uischema = {
-  type: "HorizontalLayout",
-  elements: [
-    {
-      type: "VerticalLayout",
-      elements: [
-        {
-          type: "Control",
-          scope: "#/properties/name",
-        },
-        {
-          type: "Control",
-          scope: "#/properties/description",
-          options: {
-            multi: true,
-          }
-        },
-        {
-          type: "Control",
-          scope: "#/properties/done",
-        },
-      ],
-    },
-    {
-      type: "VerticalLayout",
-      elements: [
-        {
-          type: "Control",
-          scope: "#/properties/dueDate",
-        },
-        {
-          type: "Control",
-          scope: "#/properties/rating",
-        },
-        {
-          type: "Control",
-          scope: "#/properties/recurrence",
-        },
-        {
-          type: "Control",
-          scope: "#/properties/recurrenceInterval",
-        },
-      ],
-    },
-  ],
-};
-
-const data = ref({
-  name: "Send email to Adrian",
-  description: "Confirm if you have passed the subject\nHereby ...",
-  done: true,
-  recurrence: "Daily",
-  rating: 3,
-});
-
-const onChange = (event: JsonFormsChangeEvent) => {
-  data.value = event.data;
-};
-
-// mergeStyles combines all classes from both styles definitions into one
-const myStyles = mergeStyles(defaultStyles, { control: { label: "mylabel" } });
-
-// Provide styles to child components
-provide('styles', myStyles);
-</script>
-
 <template>
-  <img alt="Vue logo" src="./assets/logo.png" />
-  <h1>JSON Forms Vue 3</h1>
-  <div class="myform">
-    <json-forms :data="data" :renderers="renderers" :schema="schema" :uischema="uischema" @change="onChange" />
+  <div class="app">
+    <h1>JsonForms Vue</h1>
+    
+    <JsonForms
+      :data="data"
+      :schema="schema"
+      :renderers="renderers"
+      @change="onChange"
+    />
+    
+    <h2>Dados atuais:</h2>
+    <pre>
+      {{
+        JSON.stringify(data, null, 2)
+      }}
+    </pre>
   </div>
-  <pre>{{ data }}</pre>
 </template>
 
+<script setup>
+import { ref, markRaw } from 'vue'
+
+import { JsonForms } from '@jsonforms/vue'
+import { vanillaRenderers } from '@jsonforms/vue-vanilla'
+
+import TextInputControlRenderer from './TextInputControlRenderer.vue'
+import { textInputControlTester } from './textInputControlTester'
+import SelectControlRenderer from './SelectControlRenderer.vue'
+import { selectControlTester } from './selectControlTester'
+
+const schema = ref({
+  "type": "object",
+  "properties": {
+    "select_enum": {
+      "type": "string",
+      "enum": ["foo", "bar", "foobar"],
+    },
+    "cookie_name": {
+      "type": "string",
+      "title": "Cookie Name",
+      "description": "Nome do cookie usado para armazenar a variação do teste A/B",
+      "default": "azion_cookie",
+      "minLength": 1
+    },
+    "header_name": {
+      "type": "string",
+      "title": "Header Name",
+      "description": "Nome do header HTTP usado para identificar a variação",
+      "default": "X-The-Head",
+      "minLength": 1
+    },
+    "domain": {
+      "type": "string",
+      "title": "Domain",
+      "description": "Domínio onde o cookie será válido (use '.' no início para subdomínios)",
+      "default": ".azion.com",
+      "pattern": "^[.]?[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]*\\.[a-zA-Z]{2,}$"
+    },
+    "max_age": {
+      "type": "integer",
+      "title": "Max Age (seconds)",
+      "description": "Tempo de vida do cookie em segundos",
+      "default": 180,
+      "minimum": 1,
+      "maximum": 31536000
+    },
+    "path": {
+      "type": "string",
+      "title": "Path",
+      "description": "Caminho onde o cookie será válido",
+      "default": "/",
+      "pattern": "^/"
+    },
+    "values": {
+      "type": "array",
+      "title": "Test Variations",
+      "description": "Lista de variações do teste A/B com seus respectivos pesos",
+      "minItems": 2,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Variation Value",
+            "description": "Identificador único da variação",
+            "minLength": 1,
+            "maxLength": 50,
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          "weight": {
+            "type": "integer",
+            "title": "Weight",
+            "description": "Peso da variação (maior peso = maior probabilidade)",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "value",
+          "weight"
+        ]
+      }
+    }
+  },
+  "required": [
+    "cookie_name",
+    "values"
+  ]
+})
+
+const data = ref({
+  select_enum: '',
+  cookie_name: '',
+  header_name: '',
+  domain: '',
+  max_age: '',
+  path: '',
+  values: []
+})
+
+
+const renderers = markRaw([
+  ...vanillaRenderers,
+  {
+    tester: textInputControlTester,
+    renderer: TextInputControlRenderer
+  },
+  {
+    tester: selectControlTester,
+    renderer: SelectControlRenderer
+  }
+])
+
+const onChange = (event) => {
+  // sem custom renderd evento é disparado a cada input out
+  // com custom renderer evento só é disparado no load do form
+
+  console.log('[  ] onChange', event)
+  data.value = event.data
+}
+</script>
+
 <style>
-#app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-  margin-top: 60px;
-  margin-left: 120px;
-  margin-right: 120px;
-}
-
-.mylabel {
-  color: darkslategrey;
-}
-
-.vertical-layout {
-  margin-left: 10px;
-  margin-right: 10px;
-}
-
-.myform {
-  width: 640px;
+.app {
+  max-width: 800px;
   margin: 0 auto;
-}
-
-.text-area {
-  min-height: 80px;
+  padding: 20px;
 }
 
 pre {
-  background: lightcyan;
-  padding: 10px;
-  text-align: left;
-  width: 100%;
+  background: #f5f5f5;
+  padding: 16px;
+  border-radius: 4px;
+  overflow-x: auto;
 }
 </style>
