@@ -1,19 +1,3 @@
-<template>
-  <div class="json-forms-select-control">
-    <SelectComponent
-      :value="data"
-      :label="label"
-      :name="path"
-      :description="description"
-      :placeholder="computedPlaceholder"
-      :required="computedRequired"
-      :options="selectOptions"
-      :errors="errors"
-      @input="onChange"
-    />
-  </div>
-</template>
-
 <script setup>
 import { computed } from 'vue'
 import { useJsonFormsControl, rendererProps } from '@jsonforms/vue'
@@ -53,6 +37,22 @@ const onChange = (value) => {
   handleChange(path.value, value)
 }
 </script>
+
+<template>
+  <div class="json-forms-select-control">
+    <SelectComponent
+      :value="data"
+      :label="label"
+      :name="path"
+      :description="description"
+      :placeholder="computedPlaceholder"
+      :required="computedRequired"
+      :options="selectOptions"
+      :errors="errors"
+      @input="onChange"
+    />
+  </div>
+</template>
 
 <style scoped>
 .json-forms-select-control {

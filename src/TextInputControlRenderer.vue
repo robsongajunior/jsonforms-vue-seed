@@ -1,18 +1,3 @@
-<template>
-  <div class="json-forms-text-input-control">
-    <TextInputComponent
-      :value="data"
-      :label="label"
-      :name="path"
-      :description="description"
-      :placeholder="computedPlaceholder"
-      :required="computedRequired"
-      :errors="errors"
-      @input="onChange"
-    />
-  </div>
-</template>
-
 <script setup>
 import { computed } from 'vue'
 import { useJsonFormsControl, rendererProps } from '@jsonforms/vue'
@@ -44,4 +29,19 @@ const onChange = (value) => {
   handleChange(path.value, value) // fire onchange jsonform event
 }
 </script>
+
+<template>
+  <div class="json-forms-text-input-control">
+    <TextInputComponent
+      :value="data"
+      :label="label"
+      :name="path"
+      :description="description"
+      :placeholder="computedPlaceholder"
+      :required="computedRequired"
+      :errors="errors"
+      @input="onChange"
+    />
+  </div>
+</template>
   

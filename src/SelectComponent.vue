@@ -1,39 +1,3 @@
-<template>
-  <div class="select-wrapper">
-    <label v-if="label" :for="inputId" class="select-label">
-      {{ label }}
-      <span v-if="required" class="required-asterisk">*</span>
-    </label>
-    <select
-      :id="inputId"
-      v-model="inputValue"
-      :disabled="disabled"
-      :readonly="readonly"
-      class="select-input"
-      :class="{ 'error': hasError, 'disabled': disabled }"
-      @blur="handleBlur"
-      @change="handleChange"
-    >
-      <option value="" disabled>{{ placeholder || 'Select an option...' }}</option>
-      <option 
-        v-for="option in options" 
-        :key="option.value" 
-        :value="option.value"
-      >
-        {{ option.label }}
-      </option>
-    </select>
-    <div v-if="hasError" class="error-messages">
-      <span v-for="error in errorMessages" :key="error" class="error-message">
-        {{ error }}
-      </span>
-    </div>
-    <div v-if="!hasError && description" class="input-description">
-      {{ description }}
-    </div>
-  </div>
-</template>
-
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useField } from 'vee-validate'
@@ -132,6 +96,42 @@ const handleChange = (event) => {
   emit('input', value)
 }
 </script>
+
+<template>
+  <div class="select-wrapper">
+    <label v-if="label" :for="inputId" class="select-label">
+      {{ label }}
+      <span v-if="required" class="required-asterisk">*</span>
+    </label>
+    <select
+      :id="inputId"
+      v-model="inputValue"
+      :disabled="disabled"
+      :readonly="readonly"
+      class="select-input"
+      :class="{ 'error': hasError, 'disabled': disabled }"
+      @blur="handleBlur"
+      @change="handleChange"
+    >
+      <option value="" disabled>{{ placeholder || 'Select an option...' }}</option>
+      <option 
+        v-for="option in options" 
+        :key="option.value" 
+        :value="option.value"
+      >
+        {{ option.label }}
+      </option>
+    </select>
+    <div v-if="hasError" class="error-messages">
+      <span v-for="error in errorMessages" :key="error" class="error-message">
+        {{ error }}
+      </span>
+    </div>
+    <div v-if="!hasError && description" class="input-description">
+      {{ description }}
+    </div>
+  </div>
+</template>
 
 <style scoped>
 .select-label {

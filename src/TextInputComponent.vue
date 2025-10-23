@@ -1,32 +1,3 @@
-<template>
-  <div class="text-input-wrapper">
-    <label v-if="label" :for="inputId" class="text-input-label">
-      {{ label }}
-      <span v-if="required" class="required-asterisk">*</span>
-    </label>
-    <input
-      :id="inputId"
-      v-model="inputValue"
-      :type="inputType"
-      :placeholder="placeholder"
-      :disabled="disabled"
-      :readonly="readonly"
-      class="text-input"
-      :class="{ 'error': hasError, 'disabled': disabled }"
-      @blur="handleBlur"
-      @input="handleInput"
-    />
-    <div v-if="hasError" class="error-messages">
-      <span v-for="error in errorMessages" :key="error" class="error-message">
-        {{ error }}
-      </span>
-    </div>
-    <div v-if="!hasError && description" class="input-description">
-      {{ description }}
-    </div>
-  </div>
-</template>
-
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useField } from 'vee-validate'
@@ -152,6 +123,35 @@ const handleInput = (event) => {
 //   emit('change', newValue)
 // })
 </script>
+
+<template>
+  <div class="text-input-wrapper">
+    <label v-if="label" :for="inputId" class="text-input-label">
+      {{ label }}
+      <span v-if="required" class="required-asterisk">*</span>
+    </label>
+    <input
+      :id="inputId"
+      v-model="inputValue"
+      :type="inputType"
+      :placeholder="placeholder"
+      :disabled="disabled"
+      :readonly="readonly"
+      class="text-input"
+      :class="{ 'error': hasError, 'disabled': disabled }"
+      @blur="handleBlur"
+      @input="handleInput"
+    />
+    <div v-if="hasError" class="error-messages">
+      <span v-for="error in errorMessages" :key="error" class="error-message">
+        {{ error }}
+      </span>
+    </div>
+    <div v-if="!hasError && description" class="input-description">
+      {{ description }}
+    </div>
+  </div>
+</template>
 
 <style scoped>
 .text-input-label {
